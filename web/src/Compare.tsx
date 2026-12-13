@@ -31,6 +31,7 @@ function Summary({ a, b, buffer, setBuffer }: Tolerance & { a: Stats; b: Stats }
   const key = thresholds[buffer as keyof typeof thresholds]
   const rate = (s: Stats) => (100 * s[key]) / s.flights
   const diff = rate(a) - rate(b)
+  const gap = Math.abs(diff).toFixed(1)
   const small = Math.min(a.flights, b.flights) < MIN_SAMPLE
   const rows: [string, (s: Stats) => string][] = [
     ['Scheduled flights', (s) => num(s.flights)],
@@ -66,8 +67,11 @@ function Summary({ a, b, buffer, setBuffer }: Tolerance & { a: Stats; b: Stats }
             'The two rates are within 0.05 percentage points of each other.'
           ) : (
             <>
-              Option <b>{diff > 0 ? 'A' : 'B'}</b> met the cutoff more often. The difference was{' '}
-              <b>{Math.abs(diff).toFixed(1)} percentage points</b>.
+              Option <b>{diff > 0 ? 'A' : 'B'}</b> led by{' '}
+              <b>
+                {gap} percentage {gap === '1.0' ? 'point' : 'points'}
+              </b>
+              .
             </>
           )}
         </span>
@@ -101,9 +105,6 @@ function Summary({ a, b, buffer, setBuffer }: Tolerance & { a: Stats; b: Stats }
           ))}
         </tbody>
       </table>
-      <p className="note">
-        Compare the same route and month to reduce the influence of seasonality and route mix.
-      </p>
     </section>
   )
 }

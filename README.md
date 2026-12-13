@@ -1,16 +1,16 @@
 # Airwise
 
-**Is it worth getting up early for a flight out of Orlando?** Airwise lets you compare arrival times, cancellations and delays across 160,048 scheduled flights from Orlando International Airport in 2025.
+Airwise compares on-time arrivals, cancellations and delays across 160,048 flights scheduled to depart Orlando International Airport in 2025.
 
-[Explore the dashboard](https://shreyvrj.github.io/airwise/) · [Compare morning and evening flights to JFK](https://shreyvrj.github.io/airwise/?dest=JFK&view=compare&a_dest=JFK&a_time=early&b_dest=JFK&b_time=evening) · [Read the benchmarks](docs/performance.md)
+[Dashboard](https://shreyvrj.github.io/airwise/) · [JFK morning vs. evening](https://shreyvrj.github.io/airwise/?dest=JFK&view=compare&a_dest=JFK&a_time=early&b_dest=JFK&b_time=evening) · [Benchmarks](docs/performance.md)
 
 [![Airwise showing Orlando departures by hour and airline](docs/overview.png)](https://shreyvrj.github.io/airwise/)
 
-## Try it on one route
+## Orlando to JFK
 
-Of the 1,260 flights to JFK scheduled before 8 a.m., **91.7%** arrived on time. For the 1,234 scheduled from 5 p.m. to just before 9 p.m., the figure was **51.4%**. Give both groups an hour of leeway in Compare and the rates rise to 97.1% and 72.9%.
+Of the 1,260 flights to JFK scheduled before 8 a.m., **91.7%** arrived on time. For the 1,234 scheduled from 5 p.m. to just before 9 p.m., the figure was **51.4%**. With a 60-minute arrival buffer, the rates rise to 97.1% and 72.9%.
 
-Select **JFK** on the map, then filter by airline and month to see how much the comparison changes. Select the code again to clear the route or search all 92 airports in the Destination menu. Every view has a shareable URL. The overview also exports the selected counts and delay minutes as CSV.
+The map filters by destination. Each view has a shareable URL that preserves the filters. The CSV export includes flight counts and delay minutes for the current selection.
 
 ## Run the full application
 

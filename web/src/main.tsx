@@ -248,9 +248,7 @@ function Dashboard({ catalog }: { catalog: Catalog }) {
         <a href={SOURCE} target="_blank" rel="noreferrer">
           U.S. Bureau of Transportation Statistics <ExternalLink size={13} />
         </a>
-        <span>
-          2025 historical data <i /> Departure times in ET
-        </span>
+        <span>Departure times in ET</span>
       </footer>
       {guide && <Guide close={() => setGuide(false)} />}
     </>
