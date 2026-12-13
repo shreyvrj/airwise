@@ -52,6 +52,12 @@ export function Guide({ close }: { close: () => void }) {
           U.S. destinations between January and December 2025. Times refer to scheduled departures
           in Orlando local time.
         </p>
+        <h3>How do I use the map?</h3>
+        <p>
+          In Overview, select a dot or an airport code to filter by destination. Select it again to
+          clear the route. The curves show which airports had scheduled flights from Orlando. Use
+          the Destination menu to search all 92 airports.
+        </p>
         <h3>What counts as on time?</h3>
         <p>
           An on-time flight arrives at its destination gate less than 15 minutes after its scheduled

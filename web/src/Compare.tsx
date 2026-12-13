@@ -1,4 +1,4 @@
-import { ArrowRightLeft, CircleAlert, TrendingUp } from 'lucide-react'
+import { ArrowRightLeft, CircleAlert } from 'lucide-react'
 import { FilterBar } from './Filters'
 import {
   filterBuckets,
@@ -58,7 +58,7 @@ function Summary({ a, b, buffer, setBuffer }: Tolerance & { a: Stats; b: Stats }
         </div>
       </div>
       <div className={'insight' + (small ? ' warn' : '')}>
-        {small ? <CircleAlert size={20} /> : <TrendingUp size={20} />}
+        {small && <CircleAlert size={20} />}
         <span>
           {small ? (
             'Small sample. At least one option has fewer than 30 flights.'
@@ -116,9 +116,7 @@ export function Compare({ catalog, pair, onChange, buffer, setBuffer }: Props) {
       <section className="pair">
         {pair.map((f, i) => (
           <div key={i} className="card option">
-            <h2>
-              <i>{i ? 'B' : 'A'}</i>Option {i ? 'B' : 'A'}
-            </h2>
+            <h2>Option {i ? 'B' : 'A'}</h2>
             <FilterBar
               compact
               catalog={catalog}

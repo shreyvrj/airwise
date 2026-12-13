@@ -37,11 +37,11 @@ export const periods = [
   { id: 'night', label: 'Night', start: 21, end: 24, range: '9 PM – midnight' },
 ]
 export const causes = [
-  ['late_aircraft_min', 'Late aircraft', '#3169ea'],
-  ['carrier_min', 'Airline operations', '#789dfb'],
-  ['nas_min', 'Airspace & traffic', '#23ab9c'],
-  ['weather_min', 'Extreme weather', '#f5a33f'],
-  ['security_min', 'Security', '#b48cdb'],
+  ['late_aircraft_min', 'Late aircraft', 'var(--accent)'],
+  ['carrier_min', 'Airline operations', 'var(--secondary)'],
+  ['nas_min', 'Airspace & traffic', 'var(--good)'],
+  ['weather_min', 'Extreme weather', 'var(--bad)'],
+  ['security_min', 'Security', 'var(--quiet)'],
 ] as const
 const counts = [
   'flights',

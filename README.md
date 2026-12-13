@@ -10,7 +10,7 @@
 
 Of the 1,260 flights to JFK scheduled before 8 a.m., **91.7%** arrived on time. For the 1,234 scheduled from 5 p.m. to just before 9 p.m., the figure was **51.4%**. Give both groups an hour of leeway in Compare and the rates rise to 97.1% and 72.9%.
 
-Filter by airline and month to see how much the comparison changes. Every view has a shareable URL. The overview also exports the selected counts and delay minutes as CSV.
+Select **JFK** on the map, then filter by airline and month to see how much the comparison changes. Select the code again to clear the route or search all 92 airports in the Destination menu. Every view has a shareable URL. The overview also exports the selected counts and delay minutes as CSV.
 
 ## Run the full application
 
@@ -43,6 +43,8 @@ For the airport-wide report, median generation time fell from **52.14 ms to 5.47
 - These are historical comparisons. Routes, seasonal schedules and airline mix can all affect the result.
 
 Source data comes from the [BTS Reporting Carrier On-Time Performance table](https://transtats.bts.gov/TableInfo.asp?QO_fu146_anzr=b0-gvzr&V0s1_b0yB=D&gnoyr_VQ=FGJ). See the [field definitions](https://transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ) for the original variables.
+
+The route map uses [Natural Earth](https://www.naturalearthdata.com/) boundaries and [OurAirports](https://ourairports.com/data/) coordinates. Curves are schematic connections between airports.
 
 ## Development and tests
 

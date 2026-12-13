@@ -19,6 +19,41 @@ test('airport totals, chart details, and monthly deep links', async ({ page }) =
   await expect(page.locator('.point')).toHaveCount(12)
 })
 
+test('the route map filters flights by airport and reflects both comparison routes', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.goto('./')
+  const map = page.getByRole('group', { name: 'Orlando route map' })
+  await expect(map.getByRole('img')).toHaveAccessibleName(/92 destinations/)
+  await expect(map.locator('.context-routes circle')).toHaveCount(92)
+  const shortcuts = map.getByRole('button')
+  await shortcuts.first().focus()
+  for (let i = 0; i < (await shortcuts.count()); i++) {
+    await expect(shortcuts.nth(i)).toBeFocused()
+    await page.keyboard.press('Tab')
+  }
+  await expect(button(page, /^Destination/)).toBeFocused()
+  const jfk = map.getByRole('button', { name: /^JFK/ })
+  await jfk.click()
+  await expect(value(page, 0)).toHaveText('5,009')
+  await expect(jfk).toHaveAttribute('aria-pressed', 'true')
+  await expect(map.getByRole('img')).toHaveAccessibleName(/to JFK/)
+  await expect(page).toHaveURL(/dest=JFK/)
+  await jfk.press('Enter')
+  await expect(value(page, 0)).toHaveText('160,048')
+  await expect(jfk).toHaveAttribute('aria-pressed', 'false')
+  const boston = map.locator('circle[data-code="BOS"]')
+  await boston.hover()
+  await expect(map.getByText('BOS', { exact: true })).toBeVisible()
+  await boston.click()
+  await expect(page).toHaveURL(/dest=BOS/)
+  await expect(map.getByRole('button', { name: /^BOS/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('./?view=compare&a_dest=ATL&b_dest=JFK')
+  await expect(map.getByRole('img')).toHaveAccessibleName(/to ATL and JFK/)
+  await expect(map.locator('.route-focus')).toHaveCount(2)
+})
+
 test('search by code, filter by carrier, and export the matching groups', async ({ page }) => {
   await page.goto('./')
   await button(page, /^Destination/).click()

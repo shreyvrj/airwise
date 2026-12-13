@@ -13,20 +13,6 @@ import {
   type Stats,
 } from './data'
 
-const colors: Record<string, string> = {
-  UA: '#145db8',
-  AA: '#10647f',
-  AS: '#0e4977',
-  DL: '#c62b47',
-  WN: '#2157b4',
-  B6: '#173871',
-  YX: '#294e8b',
-  G4: '#974b02',
-  MQ: '#226985',
-  NK: '#815a04',
-  F9: '#096d4d',
-}
-
 export function AirlineList({
   rows,
   onSelect,
@@ -44,7 +30,6 @@ export function AirlineList({
     return (
       <ol className={'ranking' + (full ? ' full' : '')}>
         {displayed.slice(0, full ? displayed.length : 5).map((r) => {
-          const color = colors[r.id]
           return (
             <li key={r.id}>
               <button
@@ -55,9 +40,7 @@ export function AirlineList({
                 }}
                 title={'Filter to ' + names[r.id] + ' · ' + num(r.flights) + ' flights'}
               >
-                <span className="iata" style={{ color, background: color + '12' }}>
-                  {r.id}
-                </span>
+                <span className="iata">{r.id}</span>
                 <span className="airline-name">
                   {names[r.id]}
                   {r.flights < MIN_SAMPLE ? ' *' : ''}
@@ -81,7 +64,7 @@ export function AirlineList({
     <p className="note">* Fewer than {MIN_SAMPLE} scheduled flights.</p>
   ) : null
   return (
-    <article className="card airlines panel">
+    <article className="airlines panel">
       <div className="panel-head">
         <h2>Airline rankings</h2>
         {sorted.length > 5 && (
@@ -133,7 +116,7 @@ export function Delays({ s }: { s: Stats }) {
   })
   const fill = items.map((d) => d.color + ' ' + (d.end - d.percent) + '% ' + d.end + '%')
   return (
-    <article className="card panel causes">
+    <article className="panel causes">
       <div className="panel-head">
         <h2>What caused delays?</h2>
       </div>
@@ -167,13 +150,13 @@ export function Delays({ s }: { s: Stats }) {
 
 export function Breakdown({ s, rows, dest }: { s: Stats; rows: Bucket[]; dest: string }) {
   const groups = [
-    ['On time', s.on_time, '#239f86'],
-    ['Delayed', s.late, '#f5a33f'],
-    ['Canceled', s.cancelled, '#e76173'],
-    ['Diverted', s.diverted, '#8494ad'],
+    ['On time', s.on_time, 'var(--good)'],
+    ['Delayed', s.late, 'var(--accent)'],
+    ['Canceled', s.cancelled, 'var(--bad)'],
+    ['Diverted', s.diverted, 'var(--quiet)'],
   ] as const
   return (
-    <article className="card panel outcomes">
+    <article className="panel outcomes">
       <div className="panel-head">
         <h2>Flight outcomes</h2>
         <button className="text-link" onClick={() => downloadCSV(rows, dest)}>

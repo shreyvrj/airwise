@@ -1,13 +1,5 @@
 import { useLayoutEffect, useId, useRef, useState } from 'react'
 import {
-  AlarmClock,
-  Ban,
-  CircleCheck,
-  PlaneTakeoff,
-  TrendingUp,
-  type LucideIcon,
-} from 'lucide-react'
-import {
   MIN_SAMPLE,
   clock,
   groupBy,
@@ -42,103 +34,43 @@ function line(points: Point[]) {
     .join(' ')
 }
 
-function Spark({ values }: { values: number[] }) {
-  const id = useId()
-  if (values.length < 2) return null
-  const lo = Math.min(...values),
-    hi = Math.max(...values)
-  const points = values.map((v, i) => ({
-    x: (i * 98) / (values.length - 1) + 2,
-    y: hi === lo ? 18 : 31 - (26 * (v - lo)) / (hi - lo),
-  }))
-  const d = line(points)
-  return (
-    <svg className="spark" viewBox="0 0 104 42" aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="currentColor" stopOpacity=".22" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={d + ' L100,42 L2,42 Z'} fill={'url(#' + id + ')'} />
-      <path d={d} stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <circle cx={100} cy={points.at(-1)!.y} r="3" fill="currentColor" stroke="white" />
-    </svg>
-  )
-}
-
-type Metric = {
-  title: string
-  value: string
-  unit?: string
-  sub: string
-  icon: LucideIcon
-  color: string
-  trend: (s: Stats) => number | null
-}
-export function Metrics({ rows, s }: { rows: Bucket[]; s: Stats }) {
-  const monthly = groupBy(rows, 'month')
-  const trend = (monthly.length > 1 ? monthly : groupBy(rows, 'hour')).sort((a, b) => a.id - b.id)
-  const metrics: Metric[] = [
+export function Metrics({ s }: { s: Stats }) {
+  const metrics = [
+    { label: 'Total flights', value: num(s.flights), detail: 'Scheduled departures' },
     {
-      title: 'Total flights',
-      value: num(s.flights),
-      sub: 'Scheduled departures',
-      icon: PlaneTakeoff,
-      color: 'blue',
-      trend: (x) => x.flights,
-    },
-    {
-      title: 'On-time rate',
+      label: 'On-time rate',
       value: s.rate.toFixed(1),
       unit: '%',
-      sub: num(s.on_time) + ' on-time arrivals',
-      icon: CircleCheck,
-      color: 'green',
-      trend: (x) => x.rate,
+      detail: num(s.on_time) + ' on-time arrivals',
     },
     {
-      title: 'Avg. delay',
+      label: 'Average delay',
       value: s.avgDelay?.toFixed(1) ?? '—',
       unit: s.late ? 'min' : '',
-      sub: num(s.late) + ' delayed flights',
-      icon: AlarmClock,
-      color: 'orange',
-      trend: (x) => x.avgDelay,
+      detail: num(s.late) + ' delayed flights',
     },
     {
-      title: 'Cancellation rate',
+      label: 'Cancellation rate',
       value: s.cancelRate.toFixed(2),
       unit: '%',
-      sub: num(s.cancelled) + ' canceled flights',
-      icon: Ban,
-      color: 'red',
-      trend: (x) => x.cancelRate,
+      detail: num(s.cancelled) + ' canceled flights',
     },
   ]
   return (
-    <section className="metrics" aria-label="Flight statistics">
-      {metrics.map(({ title, value, unit, sub, icon: Icon, color, trend: metric }) => (
-        <article className={'card metric ' + color} key={title}>
-          <h2>
-            <span className="stat-icon">
-              <Icon size={17} strokeWidth={2.1} />
-            </span>
-            {title}
-          </h2>
-          <div className="reading">
+    <dl className="metrics" aria-label="Flight statistics">
+      {metrics.map(({ label, value, unit, detail }) => (
+        <div className="metric" key={label}>
+          <dt>{label}</dt>
+          <dd className="reading">
             <strong>
               {value}
-              <span className={unit === 'min' ? 'minutes' : ''}>{unit}</span>
+              {unit && <span className={unit === 'min' ? 'minutes' : ''}>{unit}</span>}
             </strong>
-            <span title={monthly.length > 1 ? 'Monthly trend' : 'Hourly trend'}>
-              <Spark values={trend.map(metric).filter((v) => v !== null)} />
-            </span>
-          </div>
-          <p>{sub}</p>
-        </article>
+          </dd>
+          <dd className="metric-note">{detail}</dd>
+        </div>
       ))}
-    </section>
+    </dl>
   )
 }
 
@@ -208,7 +140,7 @@ export function Trend({
       (selected.flights < MIN_SAMPLE ? ' · Small sample' : '')
     : ''
   return (
-    <article className="card trend panel">
+    <article className="trend panel">
       <div className="panel-head">
         <h2>On-time performance</h2>
         <div className="segments" aria-label="Group on-time performance">
@@ -239,8 +171,8 @@ export function Trend({
         >
           <defs>
             <linearGradient id={grad} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#397afb" stopOpacity=".23" />
-              <stop offset="100%" stopColor="#397afb" stopOpacity=".015" />
+              <stop offset="0%" stopColor="var(--plot)" stopOpacity=".16" />
+              <stop offset="100%" stopColor="var(--plot)" stopOpacity=".015" />
             </linearGradient>
           </defs>
           {grid.map((v) => (
@@ -253,7 +185,7 @@ export function Trend({
                 x2={width - right}
                 y1={y(v)}
                 y2={y(v)}
-                stroke="#e1e7f0"
+                stroke="var(--grid)"
                 strokeDasharray={lo === v ? '' : '4 4'}
               />
             </g>
@@ -275,7 +207,7 @@ export function Trend({
             x2={width - right}
             y1={y(s.rate)}
             y2={y(s.rate)}
-            stroke="#8e9db6"
+            stroke="var(--reference)"
             strokeWidth="1.4"
             strokeDasharray="5 5"
           />
@@ -283,8 +215,8 @@ export function Trend({
             <path
               key={i}
               d={line(p)}
-              stroke="#2968e9"
-              strokeWidth="2.8"
+              stroke="var(--plot)"
+              strokeWidth="2.4"
               fill="none"
               strokeLinecap="round"
             />
@@ -295,7 +227,7 @@ export function Trend({
               x2={x(selected.id)}
               y1={top}
               y2={bottom}
-              stroke="#7399d7"
+              stroke="var(--reference)"
               strokeDasharray="3 3"
             />
           )}
@@ -304,10 +236,14 @@ export function Trend({
               key={d.id}
               cx={x(d.id)}
               cy={y(d.rate)}
-              r={active === d.id ? 5 : 3.2}
-              fill={d.id === active ? '#2968e9' : '#fff'}
-              stroke="#2968e9"
-              strokeWidth="2"
+              r={active === d.id ? 5 : best?.id === d.id || data.length < 6 ? 3.5 : 2.4}
+              fill={
+                d.id === active || best?.id === d.id || data.length > 12
+                  ? 'var(--plot)'
+                  : 'var(--panel)'
+              }
+              stroke="var(--plot)"
+              strokeWidth="1.4"
             />
           ))}
         </svg>
@@ -359,7 +295,6 @@ export function Trend({
         </span>
       </div>
       <div className="insight">
-        <TrendingUp size={18} />
         {best && data.length > 1 ? (
           <span>
             <strong>{fullLabel(best.id)}</strong> had the highest on-time rate at{' '}

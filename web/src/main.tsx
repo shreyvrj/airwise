@@ -1,19 +1,6 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import {
-  ArrowRightLeft,
-  BookOpen,
-  CalendarDays,
-  Check,
-  ChartNoAxesCombined,
-  CircleAlert,
-  Code2,
-  ExternalLink,
-  Link2,
-  MapPin,
-  PlaneTakeoff,
-  RotateCcw,
-} from 'lucide-react'
+import { Check, CircleAlert, Code2, ExternalLink, Link2, RotateCcw } from 'lucide-react'
 import {
   airlineCodes,
   empty,
@@ -35,6 +22,7 @@ import { AirlineList, Breakdown, Delays } from './Breakdowns'
 import { Metrics, Trend } from './Charts'
 import { Compare } from './Compare'
 import { Guide, Modal } from './Modal'
+import { RouteMap } from './RouteMap'
 import './style.css'
 
 function Header({
@@ -65,17 +53,12 @@ function Header({
         </a>
         <nav aria-label="Main">
           <button aria-current={!compare ? 'page' : undefined} onClick={() => navigate(false)}>
-            <ChartNoAxesCombined size={17} />
             Overview
           </button>
           <button aria-current={compare ? 'page' : undefined} onClick={() => navigate(true)}>
-            <ArrowRightLeft size={16} />
             Compare
           </button>
-          <button onClick={guide}>
-            <BookOpen size={16} />
-            Data guide
-          </button>
+          <button onClick={guide}>Data guide</button>
         </nav>
         <div className="tools">
           <button className="share" onClick={copy} aria-label="Share view" aria-live="polite">
@@ -151,7 +134,6 @@ function Results({
   if (!s.flights)
     return (
       <div className="card empty" role="status">
-        <PlaneTakeoff size={30} />
         <h2>No flights for these filters</h2>
         <p>Try another airline, departure time, or travel month.</p>
         <button className="text-link" onClick={() => change({ ...empty, dest: filters.dest })}>
@@ -172,7 +154,7 @@ function Results({
           these filters.
         </div>
       )}
-      <Metrics rows={selection} s={s} />
+      <Metrics s={s} />
       <section className="performance">
         <Trend
           rows={selection}
@@ -219,31 +201,34 @@ function Dashboard({ catalog }: { catalog: Catalog }) {
     update({ ...view, compare: [early, later] })
   }
   const change = (f: Filters) => update({ ...view, overview: f })
+  function selectRoute(dest: string) {
+    const airline = airlineCodes(catalog, dest).includes(overview.airline) ? overview.airline : ''
+    change({ ...overview, dest, airline })
+  }
   return (
     <>
       <Header compare={!!compare} navigate={navigate} guide={() => setGuide(true)} />
       <main className="shell">
-        <div className="hero-group card">
+        <div className="hero-group">
           <section className="hero">
             <div className="hero-copy">
-              <div className="eyebrow">
-                <PlaneTakeoff size={16} strokeWidth={2.3} /> Orlando International <span>MCO</span>
-              </div>
               <h1>{compare ? 'Compare flights' : 'Flight reliability'}</h1>
+              <p className="airport">
+                Orlando International <span>MCO</span>
+              </p>
               <div className="meta">
-                <span>
-                  <CalendarDays size={15} />
-                  Jan – Dec {catalog.year}
-                </span>
+                <span>Jan – Dec {catalog.year}</span>
                 <i />
-                <span>
-                  <MapPin size={15} />
-                  {catalog.destinations.length} destinations
-                </span>
+                <span>{catalog.destinations.length} destinations</span>
                 <i />
                 <span>{airlineCodes(catalog, 'ALL').length} airlines</span>
               </div>
             </div>
+            <RouteMap
+              catalog={catalog}
+              destinations={compare ? compare.map((f) => f.dest) : [overview.dest]}
+              select={compare ? undefined : selectRoute}
+            />
           </section>
           {!compare && <FilterBar catalog={catalog} filters={overview} onChange={change} />}
         </div>
